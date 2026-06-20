@@ -6,9 +6,10 @@ import { motion, AnimatePresence } from "framer-motion";
 
 interface NavbarProps {
   cartCount: number;
+  onCartClick: () => void;
 }
 
-export default function Navbar({ cartCount }: NavbarProps) {
+export default function Navbar({ cartCount, onCartClick }: NavbarProps) {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
@@ -88,7 +89,7 @@ export default function Navbar({ cartCount }: NavbarProps) {
 
           {/* Cart Icon & Mobile Hamburger */}
           <div className="flex items-center space-x-6">
-            <div className="relative cursor-pointer group p-1">
+            <button onClick={onCartClick} className="relative cursor-pointer group p-1 focus:outline-none">
               <ShoppingBag
                 className={`w-5 h-5 transition-colors duration-500 ${
                   isNavbarSolid
@@ -108,7 +109,7 @@ export default function Navbar({ cartCount }: NavbarProps) {
                   </motion.span>
                 )}
               </AnimatePresence>
-            </div>
+            </button>
 
             <button
               onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}

@@ -11,9 +11,12 @@ import ProductGrid from "../components/ProductGrid";
 import CraftImpact from "../components/CraftImpact";
 import Footer from "../components/Footer";
 import Loader from "../components/Loader";
+import CartDrawer, { CartItem } from "../components/CartDrawer";
+import { Product } from "../data/products";
 
 export default function Home() {
-  const [cartCount, setCartCount] = useState<number>(0);
+  const [cartItems, setCartItems] = useState<CartItem[]>([]);
+  const [isCartOpen, setIsCartOpen] = useState(false);
   const [activeFilter, setActiveFilter] = useState<"All" | "Mutanchi" | "Nom" | "ChubaKo" | "Boho">("All");
   const [showLoader, setShowLoader] = useState(true);
 
@@ -30,13 +33,51 @@ export default function Home() {
     setShowLoader(false);
   };
 
-  const handleAddToCart = () => {
-    setCartCount((prev) => prev + 1);
+  const handleAddToCart = (product: Product, quantity: number) => {
+    setCartItems((prev) => {
+      const existing = prev.find((item) => item.product.id === product.id);
+      if (existing) {
+        return prev.map((item) =>
+          item.product.id === product.id
+            ? { ...item, quantity: item.quantity + quantity }
+            : item
+        );
+      }
+      return [...prev, { product, quantity }];
+    });
+    setIsCartOpen(true);
+  };
+
+  const handleCartIncrement = (productId: string) => {
+    setCartItems((prev) =>
+      prev.map((item) =>
+        item.product.id === productId
+          ? { ...item, quantity: item.quantity + 1 }
+          : item
+      )
+    );
+  };
+
+  const handleCartDecrement = (productId: string) => {
+    setCartItems((prev) => {
+      const item = prev.find((i) => i.product.id === productId);
+      if (!item) return prev;
+      if (item.quantity <= 1) return prev.filter((i) => i.product.id !== productId);
+      return prev.map((i) =>
+        i.product.id === productId ? { ...i, quantity: i.quantity - 1 } : i
+      );
+    });
+  };
+
+  const handleCartRemove = (productId: string) => {
+    setCartItems((prev) => prev.filter((item) => item.product.id !== productId));
   };
 
   const handleSelectCollection = (collectionName: "Mutanchi" | "Nom" | "ChubaKo" | "Boho") => {
     setActiveFilter(collectionName);
   };
+
+  const cartCount = cartItems.reduce((sum, item) => sum + item.quantity, 0);
 
   return (
     <div id="top" className="min-h-screen bg-brand-cream text-brand-charcoal selection:bg-brand-red selection:text-brand-cream relative">
@@ -54,9 +95,18 @@ export default function Home() {
         )}
       </AnimatePresence>
 
+      <CartDrawer
+        isOpen={isCartOpen}
+        onClose={() => setIsCartOpen(false)}
+        items={cartItems}
+        onIncrement={handleCartIncrement}
+        onDecrement={handleCartDecrement}
+        onRemove={handleCartRemove}
+      />
+
       <div id="main-content">
         {/* Navigation */}
-        <Navbar cartCount={cartCount} />
+        <Navbar cartCount={cartCount} onCartClick={() => setIsCartOpen(true)} />
 
         <main>
           {/* Hero Banner */}

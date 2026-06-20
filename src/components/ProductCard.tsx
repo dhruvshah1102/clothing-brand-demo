@@ -3,26 +3,38 @@
 import React, { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Product } from "../data/products";
-import { Plus, Check, Info, Image as ImageIcon } from "lucide-react";
+import { Plus, Minus, Check, Info, Image as ImageIcon } from "lucide-react";
 
 interface ProductCardProps {
   product: Product;
-  onAddToCart: () => void;
+  onAddToCart: (product: Product, quantity: number) => void;
 }
 
 export default function ProductCard({ product, onAddToCart }: ProductCardProps) {
   const [isHovered, setIsHovered] = useState(false);
   const [isAdded, setIsAdded] = useState(false);
   const [showCaption, setShowCaption] = useState(false);
+  const [quantity, setQuantity] = useState(1);
 
   const handleAddClick = (e: React.MouseEvent) => {
     e.stopPropagation();
     if (isAdded) return;
     setIsAdded(true);
-    onAddToCart();
+    onAddToCart(product, quantity);
     setTimeout(() => {
       setIsAdded(false);
+      setQuantity(1);
     }, 2000);
+  };
+
+  const incrementQty = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    setQuantity((q) => q + 1);
+  };
+
+  const decrementQty = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    setQuantity((q) => Math.max(1, q - 1));
   };
 
   const isMainPlaceholder = product.image === "placeholder";
@@ -62,7 +74,7 @@ export default function ProductCard({ product, onAddToCart }: ProductCardProps) 
                 className="absolute inset-0 w-full h-full object-cover transition-transform duration-1000 ease-out group-hover:scale-[1.04]"
                 loading="lazy"
               />
-              
+
               {/* Hover Detail Image Overlay */}
               {hasDetailImage && (
                 <motion.img
@@ -147,28 +159,56 @@ export default function ProductCard({ product, onAddToCart }: ProductCardProps) 
           </p>
         </div>
 
-        {/* Add to Cart Stateful Button */}
-        <motion.button
-          whileTap={{ scale: 0.96 }}
-          onClick={handleAddClick}
-          className={`w-full py-3 text-[10px] uppercase tracking-[0.25em] font-medium transition-all duration-500 border ${
-            isAdded
-              ? "bg-brand-red text-brand-cream border-brand-red"
-              : "bg-transparent text-brand-charcoal border-brand-charcoal/20 hover:border-brand-charcoal hover:bg-brand-charcoal/[0.02]"
-          } flex items-center justify-center space-x-2`}
-        >
-          {isAdded ? (
-            <>
-              <Check className="w-3.5 h-3.5" />
-              <span>Added ✓</span>
-            </>
-          ) : (
-            <>
-              <Plus className="w-3.5 h-3.5" />
-              <span>Explore Spec</span>
-            </>
-          )}
-        </motion.button>
+        <div className="space-y-3">
+          {/* Quantity Stepper */}
+          <div className="flex items-center justify-between">
+            <span className="text-[9px] uppercase tracking-[0.2em] text-brand-charcoal/40 font-mono">
+              Qty
+            </span>
+            <div className="flex items-center border border-brand-charcoal/15">
+              <button
+                onClick={decrementQty}
+                className="w-7 h-7 flex items-center justify-center hover:bg-brand-charcoal/[0.04] transition-colors duration-200"
+                aria-label="Decrease quantity"
+              >
+                <Minus className="w-3 h-3 text-brand-charcoal/50" />
+              </button>
+              <span className="w-8 text-center text-xs font-mono text-brand-charcoal font-medium border-x border-brand-charcoal/15 h-7 flex items-center justify-center">
+                {quantity}
+              </span>
+              <button
+                onClick={incrementQty}
+                className="w-7 h-7 flex items-center justify-center hover:bg-brand-charcoal/[0.04] transition-colors duration-200"
+                aria-label="Increase quantity"
+              >
+                <Plus className="w-3 h-3 text-brand-charcoal/50" />
+              </button>
+            </div>
+          </div>
+
+          {/* Add to Cart Stateful Button */}
+          <motion.button
+            whileTap={{ scale: 0.96 }}
+            onClick={handleAddClick}
+            className={`w-full py-3 text-[10px] uppercase tracking-[0.25em] font-medium transition-all duration-500 border ${
+              isAdded
+                ? "bg-brand-red text-brand-cream border-brand-red"
+                : "bg-transparent text-brand-charcoal border-brand-charcoal/20 hover:border-brand-charcoal hover:bg-brand-charcoal/[0.02]"
+            } flex items-center justify-center space-x-2`}
+          >
+            {isAdded ? (
+              <>
+                <Check className="w-3.5 h-3.5" />
+                <span>Added to Selection</span>
+              </>
+            ) : (
+              <>
+                <Plus className="w-3.5 h-3.5" />
+                <span>{quantity > 1 ? `Add ${quantity} to Selection` : "Add to Selection"}</span>
+              </>
+            )}
+          </motion.button>
+        </div>
       </div>
     </div>
   );

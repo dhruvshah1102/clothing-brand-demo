@@ -8,7 +8,7 @@ import ProductCard from "./ProductCard";
 interface ProductGridProps {
   activeFilter: "All" | "Mutanchi" | "Nom" | "ChubaKo" | "Boho";
   setActiveFilter: (filter: "All" | "Mutanchi" | "Nom" | "ChubaKo" | "Boho") => void;
-  onAddToCart: () => void;
+  onAddToCart: (product: Product, quantity: number) => void;
 }
 
 export default function ProductGrid({

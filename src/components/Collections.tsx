@@ -15,18 +15,19 @@ interface CollectionCardProps {
   height: any;
   top: any;
   left: any;
+  zIndex: number;
   isMobile: boolean;
   isExpanded: boolean;
   onClick: () => void;
 }
 
-function CollectionCard({ col, width, height, top, left, isMobile, isExpanded, onClick }: CollectionCardProps) {
+function CollectionCard({ col, width, height, top, left, zIndex, isMobile, isExpanded, onClick }: CollectionCardProps) {
   const [isHovered, setIsHovered] = useState(false);
   const isPlaceholder = col.image === "placeholder";
 
   return (
     <motion.div
-      style={{ width, height, top, left }}
+      style={{ width, height, top, left, zIndex }}
       onClick={onClick}
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
@@ -225,6 +226,7 @@ export default function Collections({ onSelectCollection }: CollectionsProps) {
             height={height0}
             top={top0}
             left={left0}
+            zIndex={2}
             isMobile={isMobile}
             isExpanded={isExpanded}
             onClick={() => handleCollectionClick(collections[0].id)}
@@ -235,6 +237,7 @@ export default function Collections({ onSelectCollection }: CollectionsProps) {
             height={height1}
             top={top1}
             left={left1}
+            zIndex={2}
             isMobile={isMobile}
             isExpanded={isExpanded}
             onClick={() => handleCollectionClick(collections[1].id)}
@@ -245,6 +248,7 @@ export default function Collections({ onSelectCollection }: CollectionsProps) {
             height={height2}
             top={top2}
             left={left2}
+            zIndex={1}
             isMobile={isMobile}
             isExpanded={isExpanded}
             onClick={() => handleCollectionClick(collections[2].id)}
@@ -255,6 +259,7 @@ export default function Collections({ onSelectCollection }: CollectionsProps) {
             height={height3}
             top={top3}
             left={left3}
+            zIndex={1}
             isMobile={isMobile}
             isExpanded={isExpanded}
             onClick={() => handleCollectionClick(collections[3].id)}
