@@ -196,8 +196,10 @@ export default function Footer() {
 
         {/* Bottom Section */}
         <div className="flex flex-col md:flex-row justify-between items-start md:items-center space-y-4 md:space-y-0 text-[10px] uppercase tracking-[0.2em] text-brand-charcoal/45 font-medium">
-          <div>
-            &copy; {new Date().getFullYear()} LA Brand. All rights reserved.
+          <div className="flex flex-col sm:flex-row sm:items-center sm:space-x-2 space-y-1 sm:space-y-0">
+            <span>&copy; {new Date().getFullYear()} LA Brand. All rights reserved.</span>
+            <span className="hidden sm:inline text-brand-charcoal/20">|</span>
+            <span>Made by Lucide Tech</span>
           </div>
           <div className="flex space-x-6">
             <a href="#" className="hover:text-brand-charcoal transition-colors">
