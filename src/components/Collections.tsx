@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useRef, useState, useEffect } from "react";
-import { motion, useScroll, useTransform, useMotionValueEvent } from "framer-motion";
+import { motion, useScroll, useTransform, useMotionValueEvent, useSpring } from "framer-motion";
 import { Collection, collections } from "../data/collections";
 import { ArrowUpRight, Image as ImageIcon } from "lucide-react";
 
@@ -27,7 +27,7 @@ function CollectionCard({ col, width, height, top, left, zIndex, isMobile, isExp
 
   return (
     <motion.div
-      style={{ width, height, top, left, zIndex }}
+      style={{ width, height, top, left, zIndex, willChange: "width, height, top, left" }}
       onClick={onClick}
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
@@ -50,7 +50,7 @@ function CollectionCard({ col, width, height, top, left, zIndex, isMobile, isExp
             }}
             transition={{ duration: 0.25, ease: "easeOut" }}
             className="absolute inset-0 bg-contain bg-center bg-no-repeat bg-black"
-            style={{ backgroundImage: `url('${col.image}')` }}
+            style={{ backgroundImage: `url('${col.image}')`, willChange: "transform" }}
           />
         </>
       )}
@@ -102,9 +102,17 @@ export default function Collections({ onSelectCollection }: CollectionsProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   
   // Track scroll progress of this container
-  const { scrollYProgress } = useScroll({
+  const { scrollYProgress: rawScrollYProgress } = useScroll({
     target: containerRef,
     offset: ["start start", "end end"]
+  });
+
+  // Smooth out raw scroll progress using a spring to prevent jitter and lag on touch devices (mobile)
+  const scrollYProgress = useSpring(rawScrollYProgress, {
+    damping: 30,
+    stiffness: 170,
+    mass: 0.15,
+    restDelta: 0.001
   });
 
   const [showHeader, setShowHeader] = useState(true);
@@ -219,7 +227,7 @@ export default function Collections({ onSelectCollection }: CollectionsProps) {
         </div>
 
         {/* Moving Track */}
-        <motion.div style={{ x: xTranslation }} className="relative w-full h-full">
+        <motion.div style={{ x: xTranslation, willChange: "transform" }} className="relative w-full h-full">
           <CollectionCard
             col={collections[0]}
             width={width0}
